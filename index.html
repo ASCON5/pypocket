@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d1117" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>PyPocket — Тренажёр Python</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="topbar-row">
+        <div class="brand">
+          <span class="brand-logo">&gt;_</span>
+          <div>
+            <div class="brand-title">PyPocket</div>
+            <div class="brand-sub">Python &amp; Backend</div>
+          </div>
+        </div>
+        <div class="stats-pill" id="statsPill" title="Изучено карточек">
+          <span>✓</span>
+          <span id="learnedCount">0</span>
+        </div>
+      </div>
+      <div class="search-wrap" id="searchWrap">
+        <input
+          type="search"
+          id="searchInput"
+          class="search-input"
+          placeholder="Поиск: self, API, Word, dict..."
+          autocomplete="off"
+        />
+      </div>
+      <div class="chips" id="categoryChips"></div>
+    </header>
+
+    <main class="content" id="mainContent">
+      <!-- Динамический контент -->
+    </main>
+
+    <nav class="bottom-nav" aria-label="Разделы">
+      <button class="nav-btn active" data-tab="terms">
+        <span class="nav-ico">📖</span>
+        <span class="nav-lbl">Термины</span>
+      </button>
+      <button class="nav-btn" data-tab="methods">
+        <span class="nav-ico">🛠️</span>
+        <span class="nav-lbl">Методы</span>
+      </button>
+      <button class="nav-btn" data-tab="facts">
+        <span class="nav-ico">🤯</span>
+        <span class="nav-lbl">Факты</span>
+      </button>
+      <button class="nav-btn" data-tab="traps">
+        <span class="nav-ico">⚠️</span>
+        <span class="nav-lbl">Ловушки</span>
+      </button>
+      <button class="nav-btn" data-tab="practice">
+        <span class="nav-ico">🎯</span>
+        <span class="nav-lbl">Практика</span>
+      </button>
+    </nav>
+  </div>
+
+  <script src="./data.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#161b22"/>
+      <stop offset="100%" stop-color="#0d1117"/>
+    </linearGradient>
+    <linearGradient id="acc" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#58a6ff"/>
+      <stop offset="100%" stop-color="#3fb950"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <rect x="24" y="24" width="464" height="464" rx="92" fill="none" stroke="url(#acc)" stroke-width="12" opacity="0.4"/>
+  <text x="256" y="295" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="210" font-weight="800" text-anchor="middle" fill="url(#acc)">&gt;_</text>
+  <text x="256" y="405" font-family="system-ui, -apple-system, sans-serif" font-size="68" font-weight="700" text-anchor="middle" fill="#e6edf3">PyPocket</text>
+</svg>

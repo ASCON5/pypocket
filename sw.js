@@ -1,4 +1,4 @@
-const CACHE_NAME = "pypocket-v2";
+const CACHE_NAME = "pypocket-v3";
 const ASSETS = [
   "./",
   "./index.html",

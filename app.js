@@ -1,17 +1,20 @@
 (function () {
   const DATA = window.PYPOCKET_DATA;
   const LEARNED_KEY = "pypocket_learned_v1";
+  const READ_KEY = "pypocket_read_v1";
   const FAVS_KEY = "pypocket_favs_v1";
   const STREAK_KEY = "pypocket_streak_v1";
 
   const state = {
     tab: "terms",
-    category: "Все",
+    category: "Непрочитанные",
     search: "",
     practiceMode: "cards", // "cards" | "quiz" | "output"
     onlyFavCards: false,
     learned: new Set(JSON.parse(localStorage.getItem(LEARNED_KEY) || "[]")),
+    read: new Set(JSON.parse(localStorage.getItem(READ_KEY) || "[]")),
     favs: new Set(JSON.parse(localStorage.getItem(FAVS_KEY) || "[]")),
+    spotlight: null, // { tab, id }
     flashDeck: [],
     flashIndex: 0,
     flashFlipped: false,
@@ -22,8 +25,7 @@
     outDeck: [],
     outIndex: 0,
     outScore: 0,
-    outAnswered: null,
-    highlightedFactId: null
+    outAnswered: null
   };
 
   const mainEl = document.getElementById("mainContent");
@@ -83,14 +85,15 @@
   }
 
   function totalLearnableCount() {
-    return DATA.terms.length + DATA.methods.length + DATA.facts.length;
+    return DATA.terms.length + DATA.methods.length + DATA.facts.length + DATA.traps.length;
   }
 
   function updateProgressUI() {
-    const learned = state.learned.size;
+    const doneSet = new Set([...state.learned, ...state.read]);
+    const done = doneSet.size;
     const total = totalLearnableCount();
-    const pct = total ? Math.min(100, Math.round((learned / total) * 100)) : 0;
-    learnedCountEl.textContent = learned;
+    const pct = total ? Math.min(100, Math.round((done / total) * 100)) : 0;
+    learnedCountEl.textContent = done;
     progressFillEl.style.width = pct + "%";
 
     let rank = "Новичок";
@@ -105,6 +108,11 @@
     updateProgressUI();
   }
 
+  function saveRead() {
+    localStorage.setItem(READ_KEY, JSON.stringify([...state.read]));
+    updateProgressUI();
+  }
+
   function saveFavs() {
     localStorage.setItem(FAVS_KEY, JSON.stringify([...state.favs]));
   }
@@ -112,6 +120,16 @@
   function favButton(id) {
     const active = state.favs.has(id);
     return `<button class="fav-btn ${active ? "active" : ""}" data-fav="${esc(id)}" title="В избранное">${active ? "★" : "☆"}</button>`;
+  }
+
+  function readFooter(id) {
+    const isRead = state.read.has(id);
+    return `
+      <div class="card-footer">
+        <button class="read-btn ${isRead ? "done" : ""}" data-read="${esc(id)}">
+          ${isRead ? "↩ Вернуть в новые" : "✓ Прочитано"}
+        </button>
+      </div>`;
   }
 
   function shuffle(arr) {
@@ -175,7 +193,7 @@
   function getCategoriesForTab(tab) {
     if (tab === "practice") return [];
     const list = DATA[tab] || [];
-    return ["Все", "⭐ Избранное", ...new Set(list.map((item) => item.cat))];
+    return ["Непрочитанные", "Все", "✓ Прочитанные", "⭐ Избранное", ...new Set(list.map((item) => item.cat))];
   }
 
   function renderChips() {
@@ -188,7 +206,7 @@
     }
     chipsEl.style.display = "flex";
     searchWrap.style.display = "block";
-    if (!cats.includes(state.category)) state.category = "Все";
+    if (!cats.includes(state.category)) state.category = "Непрочитанные";
 
     chipsEl.innerHTML = cats
       .map(
@@ -201,114 +219,104 @@
   function filterItems(list) {
     const q = state.search.trim().toLowerCase();
     return list.filter((item) => {
-      if (state.category === "⭐ Избранное" && !state.favs.has(item.id)) return false;
-      else if (state.category !== "Все" && state.category !== "⭐ Избранное" && item.cat !== state.category) return false;
-      if (!q) return true;
+      if (!q) {
+        if (state.category === "Непрочитанные" && state.read.has(item.id)) return false;
+        else if (state.category === "✓ Прочитанные" && !state.read.has(item.id)) return false;
+        else if (state.category === "⭐ Избранное" && !state.favs.has(item.id)) return false;
+        else if (!["Непрочитанные", "Все", "✓ Прочитанные", "⭐ Избранное"].includes(state.category) && item.cat !== state.category) return false;
+        return true;
+      }
       return Object.values(item).some((v) => String(v).toLowerCase().includes(q));
     });
   }
 
-  function renderTerms() {
-    const items = filterItems(DATA.terms);
-    if (!items.length) return `<div class="empty-state">Ничего не найдено</div>`;
-    return items
-      .map(
-        (t) => `
-      <article class="card">
-        <div class="card-head">
-          <div class="card-title">${esc(t.title)}</div>
-          <div class="card-actions">
-            ${favButton(t.id)}
-            <span class="badge">${esc(t.cat)}</span>
-          </div>
-        </div>
-        <p class="card-text">${esc(t.simple)}</p>
+  function renderCardByTab(tab, item, isSpotlight) {
+    let body = "";
+    let badgeClass = "";
+    if (tab === "terms") {
+      body = `
+        <p class="card-text">${esc(item.simple)}</p>
         <div class="interview-box">
           <div class="interview-label">Как сказать на собесе</div>
-          <div>${esc(t.interview)}</div>
+          <div>${esc(item.interview)}</div>
         </div>
-        ${renderCodeBlock(t.code)}
-      </article>`
-      )
-      .join("");
-  }
-
-  function renderMethods() {
-    const items = filterItems(DATA.methods);
-    if (!items.length) return `<div class="empty-state">Ничего не найдено</div>`;
-    return items
-      .map(
-        (m) => `
-      <article class="card">
-        <div class="card-head">
-          <div class="card-title">${esc(m.title)}</div>
-          <div class="card-actions">
-            ${favButton(m.id)}
-            <span class="badge method">${esc(m.cat)}</span>
-          </div>
-        </div>
-        <p class="card-text">${esc(m.why)}</p>
-        ${renderCodeBlock(m.code)}
-      </article>`
-      )
-      .join("");
-  }
-
-  function renderFacts() {
-    const surprise = `<button class="surprise-btn" id="surpriseFactBtn">🎲 Удиви меня (случайный факт)</button>`;
-    const items = filterItems(DATA.facts);
-    if (!items.length) return surprise + `<div class="empty-state">Ничего не найдено</div>`;
-    return (
-      surprise +
-      items
-        .map((f) => {
-          const isOpen = state.highlightedFactId === f.id;
-          return `
-      <article class="card" id="fact-${esc(f.id)}" ${isOpen ? 'style="border-color:var(--purple)"' : ""}>
-        <div class="card-head">
-          <div class="card-title">${esc(f.title)}</div>
-          <div class="card-actions">
-            ${favButton(f.id)}
-            <span class="badge fact">${esc(f.cat)}</span>
-          </div>
-        </div>
-        <p class="card-text">${esc(f.body)}</p>
-        <details class="check-details" ${isOpen ? "open" : ""}>
+        ${renderCodeBlock(item.code)}`;
+    } else if (tab === "methods") {
+      badgeClass = "method";
+      body = `
+        <p class="card-text">${esc(item.why)}</p>
+        ${renderCodeBlock(item.code)}`;
+    } else if (tab === "facts") {
+      badgeClass = "fact";
+      body = `
+        <p class="card-text">${esc(item.body)}</p>
+        <details class="check-details" ${isSpotlight ? "open" : ""}>
           <summary>🔍 Как проверить самому</summary>
-          <div class="check-body">${esc(f.howToCheck).replace(/\n/g, "<br>")}</div>
-        </details>
-      </article>`;
-        })
-        .join("")
-    );
-  }
-
-  function renderTraps() {
-    const items = filterItems(DATA.traps);
-    if (!items.length) return `<div class="empty-state">Ничего не найдено</div>`;
-    return items
-      .map(
-        (tr) => `
-      <article class="card">
-        <div class="card-head">
-          <div class="card-title">${esc(tr.title)}</div>
-          <div class="card-actions">
-            ${favButton(tr.id)}
-            <span class="badge trap">${esc(tr.cat)}</span>
-          </div>
-        </div>
+          <div class="check-body">${esc(item.howToCheck).replace(/\n/g, "<br>")}</div>
+        </details>`;
+    } else if (tab === "traps") {
+      badgeClass = "trap";
+      body = `
         <div class="trap-block trap-bad">
           <div class="trap-lbl">❌ Ошибка</div>
-          ${renderCodeBlock(tr.bad)}
+          ${renderCodeBlock(item.bad)}
         </div>
         <div class="trap-block trap-good">
           <div class="trap-lbl">✅ Как надо</div>
-          ${renderCodeBlock(tr.good)}
+          ${renderCodeBlock(item.good)}
         </div>
-        <p class="card-text" style="margin-top:10px;margin-bottom:0">${esc(tr.why)}</p>
-      </article>`
-      )
-      .join("");
+        <p class="card-text" style="margin-top:10px;margin-bottom:0">${esc(item.why)}</p>`;
+    }
+
+    const spotlightBar = isSpotlight
+      ? `<div class="spotlight-bar">
+           <span>🎲 Случайная карточка</span>
+           <div style="display:flex;gap:6px">
+             <button class="mini-btn" id="randomCardBtn">🎲 Ещё</button>
+             <button class="mini-btn" id="closeSpotlightBtn">✕</button>
+           </div>
+         </div>`
+      : "";
+
+    return `
+      <article class="card ${isSpotlight ? "spotlight-card" : ""}">
+        ${spotlightBar}
+        <div class="card-head">
+          <div class="card-title">${esc(item.title)}</div>
+          <div class="card-actions">
+            ${favButton(item.id)}
+            <span class="badge ${badgeClass}">${esc(item.cat)}</span>
+          </div>
+        </div>
+        ${body}
+        ${readFooter(item.id)}
+      </article>`;
+  }
+
+  function renderListTab(tab) {
+    const all = DATA[tab] || [];
+    const unreadCount = all.filter((x) => !state.read.has(x.id)).length;
+    const topBar = `
+      <button class="surprise-btn" id="randomCardBtn">
+        🎲 Случайная карточка (осталось новых: ${unreadCount})
+      </button>`;
+
+    let spotlightHtml = "";
+    if (state.spotlight && state.spotlight.tab === tab) {
+      const found = all.find((x) => x.id === state.spotlight.id);
+      if (found) spotlightHtml = renderCardByTab(tab, found, true);
+    }
+
+    const items = filterItems(all);
+    if (!items.length) {
+      const msg =
+        state.category === "Непрочитанные"
+          ? "Все карточки в этом разделе прочитаны! 🎉 Можешь открыть фильтр «Все» или перейти к следующей теме."
+          : "Ничего не найдено";
+      return topBar + spotlightHtml + `<div class="empty-state">${msg}</div>`;
+    }
+
+    return topBar + spotlightHtml + items.map((item) => renderCardByTab(tab, item, false)).join("");
   }
 
   function renderFlashcards() {
@@ -480,11 +488,8 @@
 
   function render() {
     renderChips();
-    if (state.tab === "terms") mainEl.innerHTML = renderTerms();
-    else if (state.tab === "methods") mainEl.innerHTML = renderMethods();
-    else if (state.tab === "facts") mainEl.innerHTML = renderFacts();
-    else if (state.tab === "traps") mainEl.innerHTML = renderTraps();
-    else if (state.tab === "practice") mainEl.innerHTML = renderPractice();
+    if (state.tab === "practice") mainEl.innerHTML = renderPractice();
+    else mainEl.innerHTML = renderListTab(state.tab);
   }
 
   // Event Listeners
@@ -493,8 +498,8 @@
       document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
       btn.classList.add("active");
       state.tab = btn.dataset.tab;
-      state.category = "Все";
-      state.highlightedFactId = null;
+      state.category = "Непрочитанные";
+      state.spotlight = null;
       if (state.tab === "practice" && !state.flashDeck.length) buildFlashDeck();
       render();
       window.scrollTo({ top: 0, behavior: "instant" });
@@ -537,16 +542,40 @@
       return;
     }
 
-    if (e.target.id === "surpriseFactBtn") {
-      const facts = DATA.facts;
-      const pick = facts[Math.floor(Math.random() * facts.length)];
-      state.category = "Все";
-      state.search = "";
-      searchInput.value = "";
-      state.highlightedFactId = pick.id;
+    const readBtn = e.target.closest(".read-btn");
+    if (readBtn) {
+      const id = readBtn.dataset.read;
+      if (state.read.has(id)) {
+        state.read.delete(id);
+      } else {
+        state.read.add(id);
+        state.learned.add(id);
+        if (state.spotlight && state.spotlight.id === id) {
+          state.spotlight = null;
+        }
+      }
+      saveLearned();
+      saveRead();
       render();
-      const el = document.getElementById("fact-" + pick.id);
-      if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
+
+    if (e.target.id === "randomCardBtn") {
+      const all = DATA[state.tab] || [];
+      const unread = all.filter((x) => !state.read.has(x.id));
+      const pool = unread.length ? unread : all;
+      if (pool.length) {
+        const pick = pool[Math.floor(Math.random() * pool.length)];
+        state.spotlight = { tab: state.tab, id: pick.id };
+        render();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+      return;
+    }
+
+    if (e.target.id === "closeSpotlightBtn") {
+      state.spotlight = null;
+      render();
       return;
     }
 

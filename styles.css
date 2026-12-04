@@ -310,7 +310,7 @@ pre.code {
 .tok-num { color: #79c0ff; }
 .tok-fn { color: #d2a8ff; }
 
-/* Surprise button */
+/* Surprise & Random Spotlight */
 .surprise-btn {
   width: 100%;
   border: 1px solid rgba(188, 140, 255, 0.4);
@@ -325,6 +325,58 @@ pre.code {
   align-items: center;
   justify-content: center;
   gap: 8px;
+}
+
+.spotlight-card {
+  border-color: var(--purple);
+  box-shadow: 0 0 0 1px rgba(188, 140, 255, 0.25);
+}
+
+.spotlight-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  color: var(--purple);
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.card-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.read-btn {
+  background: rgba(63, 185, 80, 0.12);
+  border: 1px solid rgba(63, 185, 80, 0.35);
+  color: var(--green);
+  border-radius: 9px;
+  padding: 6px 12px;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.read-btn.done {
+  background: var(--surface-2);
+  border-color: var(--border);
+  color: var(--muted);
+}
+
+.mini-btn {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 8px;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
 }
 
 /* Traps */

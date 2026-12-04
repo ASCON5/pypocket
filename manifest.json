@@ -1,7 +1,7 @@
 {
-  "name": "PyPocket — Тренажёр Python",
-  "short_name": "PyPocket",
-  "description": "Термины, методы, ловушки и интересные тех-факты для будущего бэкенд-разработчика.",
+  "name": "CodeMind — Тренажёр Python",
+  "short_name": "CodeMind",
+  "description": "Термины, методы, ловушки и тех-факты для будущего бэкенд-разработчика.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -10,9 +10,15 @@
   "orientation": "portrait",
   "icons": [
     {
-      "src": "./icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
       "purpose": "any maskable"
     }
   ]

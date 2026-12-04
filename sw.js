@@ -1,4 +1,4 @@
-const CACHE_NAME = "pypocket-v3";
+const CACHE_NAME = "codemind-v4";
 const ASSETS = [
   "./",
   "./index.html",
@@ -6,7 +6,8 @@ const ASSETS = [
   "./data.js",
   "./app.js",
   "./manifest.json",
-  "./icon.svg"
+  "./icon-192.png",
+  "./icon-512.png"
 ];
 
 self.addEventListener("install", (event) => {

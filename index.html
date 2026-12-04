@@ -20,29 +20,36 @@
           <span class="brand-logo">&gt;_</span>
           <div>
             <div class="brand-title">PyPocket</div>
-            <div class="brand-sub">Python &amp; Backend</div>
+            <div class="brand-sub" id="rankLabel">Новичок • Python</div>
           </div>
         </div>
-        <div class="stats-pill" id="statsPill" title="Изучено карточек">
-          <span>✓</span>
-          <span id="learnedCount">0</span>
+        <div class="header-pills">
+          <div class="streak-pill" id="streakPill" title="Дней подряд">
+            <span>🔥</span>
+            <span id="streakCount">1</span>
+          </div>
+          <div class="stats-pill" id="statsPill" title="Изучено карточек">
+            <span>✓</span>
+            <span id="learnedCount">0</span>
+          </div>
         </div>
+      </div>
+      <div class="progress-track" title="Общий прогресс">
+        <div class="progress-fill" id="progressFill"></div>
       </div>
       <div class="search-wrap" id="searchWrap">
         <input
           type="search"
           id="searchInput"
           class="search-input"
-          placeholder="Поиск: self, API, Word, dict..."
+          placeholder="Поиск: self, Shazam, QR, dict..."
           autocomplete="off"
         />
       </div>
       <div class="chips" id="categoryChips"></div>
     </header>
 
-    <main class="content" id="mainContent">
-      <!-- Динамический контент -->
-    </main>
+    <main class="content" id="mainContent"></main>
 
     <nav class="bottom-nav" aria-label="Разделы">
       <button class="nav-btn active" data-tab="terms">

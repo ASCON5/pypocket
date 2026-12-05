@@ -1,4 +1,4 @@
-const CACHE_NAME = "codemind-v4";
+const CACHE_NAME = "codemind-v5";
 const ASSETS = [
   "./",
   "./index.html",
